@@ -234,9 +234,6 @@
     -webkit-user-drag: none; -webkit-touch-callout: none;
   }
   #cat-small::selection { background: transparent; }
-  .cat-stage.angry #cat-small {
-    filter: drop-shadow(0 0 16px rgba(217,79,112,.8)) saturate(1.3);
-  }
   /* the seven hearts that appear around the kittens once the meter fills */
   .cat-hearts { position: absolute; inset: 0; pointer-events: none; }
   .cat-hearts span {
@@ -275,7 +272,6 @@
     font-size: clamp(24px, 6.4vw, 29px); font-weight: 600; line-height: 1.5;
     color: #8a5a44; min-height: 1.5em;
   }
-  .love-meter .lm-label.angry { color: #c93a5e; }
   .love-meter .lm-hearts { font-size: 27px; letter-spacing: 3px; color: #eec9bd; line-height: 1.2; }
   .love-meter .lm-hearts .on { color: #d94f70; }
   /* appears under the hearts once the taps and stroking are done */
@@ -299,16 +295,13 @@
   .win-body.scratch-page > #stage-open,
   .win-body.scratch-page > #stage-game { display: none !important; }
   .win-body.scratch-page > #stage-scratch { display: block; animation: rise .6s cubic-bezier(.2,.9,.3,1); }
-  .scratch { display: flex; flex-direction: column; align-items: center; padding-top: 6px; }
-  .scratch h2 {
-    font-family: "Marhey", "Gaegu", cursive; font-size: 34px; font-weight: 700; line-height: 1.45;
-    margin: 0; color: #43302e; text-shadow: 3px 3px 0 #f0c9a8; text-align: center;
-  }
+  .scratch { display: flex; flex-direction: column; align-items: center; padding-top: 16px; }
   .scratch .how {
-    font-family: "Marhey", "Gaegu", cursive; font-size: 26px; line-height: 1.55; font-weight: 500;
-    color: #8a5a44; text-align: center; margin: 10px 0 0;
+    font-family: "Marhey", "Gaegu", cursive; font-size: 30px; line-height: 1.55; font-weight: 600;
+    color: #8a5a44; text-align: center; margin: 0;
   }
-  /* the picture waits under a pink cover; her finger wipes it away */
+  /* the picture waits blurred under a soft pink veil; wiping brings
+     the clarity in gradually, pass by pass */
   .scratch-card {
     position: relative; width: min(320px, 82vw); aspect-ratio: 704 / 856;
     margin-top: 18px; overflow: hidden;
@@ -1128,9 +1121,6 @@
 <!-- a real cat meowing: "Meow.ogg" by Dan Crosby (his cat Silas), CC BY-SA 3.0,
      from Wikimedia Commons; only the volume was raised -->
 <audio id="meow-sound" src="assets/cat-meow.mp3" preload="auto"></audio>
-<!-- a real angry cat hissing: "Cat hissing - Zabuhailo.wav" by Zabuhailo, CC0,
-     from Wikimedia Commons; only the volume was raised -->
-<audio id="hiss-sound" src="assets/cat-hiss.mp3" preload="auto"></audio>
 <!-- a real cat purring: "Purr (10 sec loopable)" by Insanejeff, public domain,
      from Wikimedia Commons; trimmed to a 3s loop with soft fades -->
 <audio id="purr-sound" src="assets/cat-purr.mp3" preload="auto" loop></audio>
@@ -1187,15 +1177,15 @@
 
       </section>
 
-      <!-- scratch page: a pink cover over the picture — she wipes it
-           away with her finger and the picture appears -->
+      <!-- scratch page: the picture sits blurred under a pink veil —
+           she wipes with her finger and the clarity comes in
+           gradually, never all at once -->
       <section id="stage-scratch" aria-label="صفحة الهدية">
         <div class="scratch">
-          <h2 lang="ar" dir="rtl">هدية بسيطة مني</h2>
           <p class="how" lang="ar" dir="rtl">امسحي عشان تشوفين الصورة</p>
           <div class="scratch-card" id="scratch-card">
             <!-- الصورة مؤقتة لين تكتمل الصفحة: استبدلها بصورة الهدية -->
-            <img draggable="false" class="pixel" src="assets/hugging-cats.png" width="704" height="856"
+            <img draggable="false" class="pixel" id="scratch-img" src="assets/hugging-cats.png" width="704" height="856"
               alt="البستان المحتضنتان، رمادية وبرتقالية، مغمضتان" />
             <canvas id="scratch-canvas" tabindex="0" role="img"
               aria-label="امسحي بإصبعك عشان تنكشف الصورة"></canvas>
@@ -1431,9 +1421,8 @@
     if (!songMuted) setSongLevel(SONG_LEVEL, .35);
   }
   var meowSound = document.getElementById("meow-sound");
-  var hissSound = document.getElementById("hiss-sound");
   var purrSound = document.getElementById("purr-sound");
-  meowSound.volume = 1; hissSound.volume = 1;   /* the cat, full and clear */
+  meowSound.volume = 1;   /* the cat, full and clear */
   /* Every cat sound plays as its own fresh Web Audio source decoded
      from the real recording. Reusing one <audio> element and seeking
      it back to 0 on each tap is what swallowed the second meow when
@@ -1447,7 +1436,7 @@
   var purrSource = null, purrGain = null, purrWanted = false;
   function loadCatBuffers() {
     if (catLoadPending || !ensureAudio()) return;
-    [["meow", meowSound], ["hiss", hissSound], ["purr", purrSound]].forEach(function (pair) {
+    [["meow", meowSound], ["purr", purrSound]].forEach(function (pair) {
       if (catBuffers[pair[0]]) return;
       catLoadPending++;
       fetch(pair[1].getAttribute("src"))
@@ -1497,12 +1486,7 @@
       if (p && p.catch) p.catch(function () {});
     } catch (e) {}
   }
-  function stopMeows() {
-    activeMeows.slice().forEach(function (s) { try { s.stop(); } catch (e) {} });
-    activeMeows = [];
-  }
   function meow() { duckSong(1100); playCat("meow", meowSound, true); }  /* a real cat, every gentle tap */
-  function hiss() { duckSong(1900); playCat("hiss", hissSound, false); }  /* a real angry cat */
   /* stroking makes no meow at all — only the purr runs under her
      hand, fading in and out with it; meows are for gentle taps */
   var purrFade = null;
@@ -1641,8 +1625,8 @@
      fills the last three — seven in all, then hearts appear around
      the kittens themselves and the words say the cat loves Ghala,
      with no heart beside them. The label always guides her to the
-     step she is on. Tap too fast and she gets angry — a real hiss,
-     a lost heart, and a few seconds where nothing counts. */
+     step she is on. However fast she taps, the cat never gets
+     angry and no heart is ever taken back. */
   var LOVE_MAX = 7, TAP_HEARTS = 4, STROKE_HEARTS = 3;
   var love = 0, loveDone = false;
   var tapHearts = 0, strokeHearts = 0;
@@ -1650,8 +1634,7 @@
   var lmLabel = document.getElementById("lm-label");
   var toGameBtn = document.getElementById("to-game-btn");
   /* once the taps and the stroking are finished, the way onward
-     appears under the hearts; if she angers the cat afterwards and
-     loses a heart, it waits until she earns it back */
+     appears under the hearts and stays */
   function syncToGameBtn() {
     var show = loveDone && love >= LOVE_MAX;
     if (show && toGameBtn.hidden) {
@@ -1695,7 +1678,6 @@
     });
   }
   function calmLabel() {
-    lmLabel.classList.remove("angry");
     if (loveDone) {
       lmLabel.textContent = "تحبك البسة يا غلا";
       catSmall.setAttribute("aria-label", "تحبك البسة يا غلا");
@@ -1733,56 +1715,9 @@
     }
   }
 
-  /* --- anger: rapid repeated tapping --- */
-  var tapTimes = [], angryUntil = 0, angryTimer = null, lastHissAt = 0;
-  function catShake() {
-    if (reduced) return;
-    catSmall.animate([
-      { transform: "translateX(0) rotate(0deg)" },
-      { transform: "translateX(-7px) rotate(-2deg)", offset: .25 },
-      { transform: "translateX(7px) rotate(2deg)", offset: .5 },
-      { transform: "translateX(-5px) rotate(-1.5deg)", offset: .75 },
-      { transform: "translateX(0) rotate(0deg)" }
-    ], { duration: 420, easing: "ease-in-out" });
-  }
-  function hissThrottled() {
-    var now = Date.now();
-    if (now - lastHissAt > 1000) { lastHissAt = now; hiss(); }
-    catShake();
-  }
-  function getAngry() {
-    angryUntil = Date.now() + 2600;
-    tapTimes = [];
-    stopMeows(); purrStop();
-    lastHissAt = Date.now(); hiss();
-    catShake();
-    if (strokeHearts > 0) strokeHearts--;      /* she takes a heart back, */
-    else if (tapHearts > 0) tapHearts--;       /* from the step she is on */
-    love = tapHearts + strokeHearts;
-    if (love < LOVE_MAX) { loveDone = false; catHearts.classList.remove("show"); }
-    syncToGameBtn();
-    updateHearts();
-    catStage.classList.add("angry");
-    lmLabel.classList.add("angry");
-    lmLabel.textContent = tapHearts < TAP_HEARTS
-      ? "عصّبت! اضغطي بهدوء"
-      : "عصّبت! حسحسي بهدوء";
-    clearTimeout(angryTimer);
-    angryTimer = setTimeout(function () {
-      catStage.classList.remove("angry");
-      calmLabel();
-    }, 2600);
-  }
-  function isAngry() { return Date.now() < angryUntil; }
-
   var suppressClickUntil = 0;
   function handleTap() {
-    if (isAngry()) { hissThrottled(); return; }
-    var now = Date.now();
-    tapTimes = tapTimes.filter(function (t) { return now - t < 800; });
-    tapTimes.push(now);
-    if (tapTimes.length >= 5) { getAngry(); return; }   /* five fast taps: she snaps — the four gentle ones she asks for never punish her */
-    meow();
+    meow();   /* every tap, however fast, is met the same: a meow */
     var c = centerOf(catSmall); burst(c.x, c.y - 40, loveDone ? 10 : 4);
     catHappy(650);
     petCat("tap");
@@ -1819,10 +1754,6 @@
     stroke.total = Math.max(stroke.total,
       Math.sqrt(Math.pow(e.clientX - stroke.sx, 2) + Math.pow(e.clientY - stroke.sy, 2)));
     if (stroke.total < 14) return;              /* still just a tap */
-    if (isAngry()) {
-      if (stroke.dist >= 120) { stroke.dist = 0; hissThrottled(); }
-      return;
-    }
     purrStart();                                 /* the real purr, while she strokes — no meow */
     if (stroke.dist >= 150 && stroke.total >= 48 && Date.now() - lastStrokeHeartAt > 450) {
       stroke.dist = 0;
@@ -2217,12 +2148,17 @@
   updateHud();
 
   /* ---------------- the scratch page ----------------
-     Winning swaps the game page for this one: a pink cover over
-     the picture, and her finger wipes it away until the picture
-     shows through. Past half wiped, the rest of the cover fades
-     off on its own with confetti and a meow. */
+     Winning swaps the game page for this one. The picture itself
+     sits sharp underneath, and the canvas over it holds a blurred
+     copy of the same picture under a soft pink veil. Her finger
+     wipes the veil away a little at a time — each pass only thins
+     it, so the clarity comes in gradually and one swipe never
+     reveals the picture outright. Nothing is revealed for her:
+     only when she has wiped nearly all of it clear does the last
+     faint veil fade off with confetti and a meow. */
   var scratchCard = document.getElementById("scratch-card");
   var scratchCanvas = document.getElementById("scratch-canvas");
+  var scratchImg = document.getElementById("scratch-img");
   var scratchCtx = scratchCanvas.getContext ? scratchCanvas.getContext("2d") : null;
   var scratching = false, scratchDone = false, scratchTouched = false;
   var lastScratchPoint = null, lastScratchCheck = 0;
@@ -2230,15 +2166,39 @@
   function drawScratchCover() {
     if (!scratchCtx) return;
     var w = scratchCanvas.width, h = scratchCanvas.height;
-    var g = scratchCtx.createLinearGradient(0, 0, w, h);
-    g.addColorStop(0, "#f6c3d2");
-    g.addColorStop(.55, "#ef8fab");
-    g.addColorStop(1, "#e56b8c");
     scratchCtx.globalCompositeOperation = "source-over";
-    scratchCtx.fillStyle = g;
+    scratchCtx.clearRect(0, 0, w, h);
+    if (scratchImg && scratchImg.complete && scratchImg.naturalWidth) {
+      /* the same picture, blurred: shrunk to a thumbnail and blown
+         back up smooth, so it blurs the same in every browser */
+      var iw = scratchImg.naturalWidth, ih = scratchImg.naturalHeight;
+      var scale = Math.min(w / iw, h / ih);
+      var dw = iw * scale, dh = ih * scale;
+      var dx = (w - dw) / 2, dy = (h - dh) / 2;
+      var tiny = document.createElement("canvas");
+      tiny.width = Math.max(6, Math.round(dw / 20));
+      tiny.height = Math.max(6, Math.round(dh / 20));
+      tiny.getContext("2d").drawImage(scratchImg, 0, 0, tiny.width, tiny.height);
+      var pad = w * .07;   /* overshoot, so the blur has no hard edge */
+      scratchCtx.imageSmoothingEnabled = true;
+      try { scratchCtx.imageSmoothingQuality = "high"; } catch (e) {}
+      try { scratchCtx.filter = "blur(" + Math.max(8, w * .03) + "px) saturate(1.12)"; } catch (e) {}
+      scratchCtx.drawImage(tiny, dx - pad, dy - pad, dw + pad * 2, dh + pad * 2);
+      try { scratchCtx.filter = "none"; } catch (e) {}
+    } else {
+      var g = scratchCtx.createLinearGradient(0, 0, w, h);
+      g.addColorStop(0, "#f6c3d2");
+      g.addColorStop(.55, "#ef8fab");
+      g.addColorStop(1, "#e56b8c");
+      scratchCtx.fillStyle = g;
+      scratchCtx.fillRect(0, 0, w, h);
+    }
+    /* a soft pink veil over the blur, so the picture stays a
+       surprise until her finger brings the clarity in */
+    scratchCtx.fillStyle = "rgba(246,195,210,.34)";
     scratchCtx.fillRect(0, 0, w, h);
-    /* dotted paper over the pink, like the rest of the card */
-    scratchCtx.fillStyle = "rgba(255,248,236,.5)";
+    /* dotted paper over the veil, like the rest of the card */
+    scratchCtx.fillStyle = "rgba(255,248,236,.45)";
     var step = Math.max(26, w / 11), r = Math.max(2.4, w / 150);
     for (var y = step / 2; y < h; y += step) {
       for (var x = step / 2; x < w; x += step) {
@@ -2247,15 +2207,15 @@
         scratchCtx.fill();
       }
     }
-    /* plump hearts scattered on the cover, one big in the middle */
+    /* plump hearts scattered on the veil, one big in the middle */
     try {
       var heart = new Path2D(HEART_PATH);
-      [[.5, .42, .34, "rgba(255,253,248,.85)"],
-       [.16, .14, .13, "rgba(255,253,248,.55)"],
-       [.84, .18, .11, "rgba(233,180,76,.75)"],
-       [.14, .82, .11, "rgba(233,180,76,.7)"],
-       [.86, .8, .14, "rgba(255,253,248,.55)"],
-       [.5, .9, .1, "rgba(255,253,248,.45)"]].forEach(function (hh) {
+      [[.5, .42, .34, "rgba(255,253,248,.7)"],
+       [.16, .14, .13, "rgba(255,253,248,.45)"],
+       [.84, .18, .11, "rgba(233,180,76,.65)"],
+       [.14, .82, .11, "rgba(233,180,76,.6)"],
+       [.86, .8, .14, "rgba(255,253,248,.45)"],
+       [.5, .9, .1, "rgba(255,253,248,.38)"]].forEach(function (hh) {
         var size = w * hh[2];
         scratchCtx.save();
         scratchCtx.translate(w * hh[0] - size / 2, h * hh[1] - size * .47);
@@ -2264,7 +2224,14 @@
         scratchCtx.fill(heart);
         scratchCtx.restore();
       });
-    } catch (e) { /* the pink cover alone still wipes clean */ }
+    } catch (e) { /* the blurred veil alone still wipes clean */ }
+  }
+  /* if the picture arrives after the veil was first drawn, redraw
+     the blur from it — as long as she has not started wiping */
+  if (scratchImg) {
+    scratchImg.addEventListener("load", function () {
+      if (!scratchTouched && !scratchDone && scratchCanvas.width > 0) drawScratchCover();
+    });
   }
   /* the canvas matches the card on screen, sharpened for the
      display; a resize mid-wipe keeps what she already cleared */
@@ -2300,7 +2267,10 @@
     tone(1318.5, .8, "triangle", .07, .25);
     tone(1568, 1, "triangle", .07, .45);
   }
-  /* how much of the cover is gone, sampled on a coarse grid */
+  /* how much veil is left, sampled on a coarse grid: the average
+     opacity still over the picture. Only a nearly-clear picture
+     (under a tenth of the veil left) earns the final fade — past
+     half wiped, the rest stays hers to finish. */
   function checkScratch(force) {
     if (!scratchCtx || scratchDone) return;
     var now = Date.now();
@@ -2310,14 +2280,30 @@
     if (!w || !h) return;
     var data;
     try { data = scratchCtx.getImageData(0, 0, w, h).data; } catch (e) { return; }
-    var stepPx = 8, clear = 0, total = 0;
+    var stepPx = 6, alphaSum = 0, total = 0;
     for (var y = 0; y < h; y += stepPx) {
       for (var x = 0; x < w; x += stepPx) {
         total++;
-        if (data[(y * w + x) * 4 + 3] < 128) clear++;
+        alphaSum += data[(y * w + x) * 4 + 3] / 255;
       }
     }
-    if (total && clear / total > .52) revealScratch();
+    if (total && alphaSum / total < .08) revealScratch();
+  }
+  /* one soft stamp of her finger: it only thins the veil where it
+     lands — a third of it at the very centre, fading to nothing at
+     the edge — so the picture clears pass by pass, never in one
+     swipe */
+  function stampScratch(x, y) {
+    var radius = Math.max(30, scratchCanvas.width * .12);
+    var g = scratchCtx.createRadialGradient(x, y, 0, x, y, radius);
+    g.addColorStop(0, "rgba(0,0,0,.32)");
+    g.addColorStop(.55, "rgba(0,0,0,.2)");
+    g.addColorStop(1, "rgba(0,0,0,0)");
+    scratchCtx.globalCompositeOperation = "destination-out";
+    scratchCtx.fillStyle = g;
+    scratchCtx.beginPath();
+    scratchCtx.arc(x, y, radius, 0, Math.PI * 2);
+    scratchCtx.fill();
   }
   function scratchAt(clientX, clientY) {
     if (!scratchCtx || scratchDone) return;
@@ -2325,23 +2311,23 @@
     if (rect.width < 10) return;
     var x = (clientX - rect.left) * scratchCanvas.width / rect.width;
     var y = (clientY - rect.top) * scratchCanvas.height / rect.height;
-    var radius = Math.max(28, scratchCanvas.width * .11);
-    scratchCtx.globalCompositeOperation = "destination-out";
-    scratchCtx.lineCap = "round";
-    scratchCtx.lineJoin = "round";
-    scratchCtx.lineWidth = radius * 2;
-    scratchCtx.strokeStyle = "rgba(0,0,0,1)";
-    scratchCtx.fillStyle = "rgba(0,0,0,1)";
-    if (lastScratchPoint) {
-      scratchCtx.beginPath();
-      scratchCtx.moveTo(lastScratchPoint.x, lastScratchPoint.y);
-      scratchCtx.lineTo(x, y);
-      scratchCtx.stroke();
+    var step = Math.max(30, scratchCanvas.width * .12) * .85;
+    if (!lastScratchPoint) {
+      stampScratch(x, y);
+      lastScratchPoint = { x: x, y: y };
+    } else {
+      var dx = x - lastScratchPoint.x, dy = y - lastScratchPoint.y;
+      var dist = Math.sqrt(dx * dx + dy * dy);
+      if (dist >= step) {
+        var n = Math.floor(dist / step);
+        for (var i = 1; i <= n; i++) {
+          stampScratch(lastScratchPoint.x + dx * i * step / dist,
+                       lastScratchPoint.y + dy * i * step / dist);
+        }
+        lastScratchPoint = { x: lastScratchPoint.x + dx * n * step / dist,
+                             y: lastScratchPoint.y + dy * n * step / dist };
+      }
     }
-    scratchCtx.beginPath();
-    scratchCtx.arc(x, y, radius, 0, Math.PI * 2);
-    scratchCtx.fill();
-    lastScratchPoint = { x: x, y: y };
     scratchTouched = true;
     checkScratch(false);
   }
