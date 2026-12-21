@@ -42,7 +42,6 @@
     -webkit-touch-callout: none;
     -webkit-user-select: none; user-select: none;
   }
-  #code-text { -webkit-user-select: text; user-select: text; }
   img {
     background: transparent; border: none;
     -webkit-user-drag: none; -webkit-touch-callout: none;
@@ -59,12 +58,11 @@
   button:focus-visible, [role="button"]:focus-visible {
     outline: 3px solid rgba(217,79,112,.55); outline-offset: 3px;
   }
-  #cat-big:focus-visible, #cat-small:focus-visible { outline: none; }
+  #cat-small:focus-visible { outline: none; }
   ::selection { background: transparent; }
-  #code-text::selection { background: rgba(217,79,112,.28); }
   img::selection { background: transparent; }
-  .cat-wrap, .cat-stage { background: transparent; }
-  #cat-big, #cat-small { background: transparent; border: none; box-shadow: none; }
+  .cat-stage { background: transparent; }
+  #cat-small { background: transparent; border: none; box-shadow: none; }
   img.pixel { image-rendering: pixelated; image-rendering: crisp-edges; display: block; }
 
   #sky { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0; }
@@ -203,16 +201,8 @@
     text-align: center; margin: 20px 0 2px;
   }
 
-  /* ---------- closed stage ---------- */
-  #stage-closed { display: flex; flex-direction: column; align-items: center; width: 100%; }
-  .cat-wrap { animation: bob 2.4s ease-in-out infinite; margin-top: 10px; }
-  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
-  #cat-big { width: min(238px, 62vw); height: auto; cursor: pointer; }
-  .ground {
-    width: min(280px, 72vw); height: 30px; margin-top: -18px;
-    background: radial-gradient(50% 50% at 50% 50%, rgba(190,110,70,.38) 0%, rgba(190,110,70,0) 70%);
-    border-radius: 50%;
-  }
+  /* the birthday page itself: title, the kittens, the seven hearts —
+     one page, nothing repeated before it */
 
 
   .open-btn {
@@ -229,9 +219,7 @@
   .open-btn:active { transform: translate(4px,4px); box-shadow: 2px 2px 0 rgba(67,48,46,.9); }
   .ctl-btn:hover { transform: translate(-1px,-1px); box-shadow: 6px 6px 0 rgba(67,48,46,.85); }
 
-  /* ---------- open stage ---------- */
-  #stage-open { display: none; width: 100%; flex-direction: column; align-items: center; margin-top: 20px; }
-  #stage-open.show { display: flex; animation: rise .7s cubic-bezier(.2,.9,.3,1); }
+  #stage-open { display: flex; width: 100%; flex-direction: column; align-items: center; margin-top: 12px; }
   @keyframes rise { from { opacity: 0; transform: translateY(36px); } to { opacity: 1; transform: none; } }
 
 
@@ -301,11 +289,52 @@
   /* ---------- game page: its own page, reached from the cat page ---------- */
   #stage-game { display: none; width: 100%; }
   .win-body.game-page > .chip, .win-body.game-page > h1,
-  .win-body.game-page > #stage-closed, .win-body.game-page > #stage-open { display: none !important; }
+  .win-body.game-page > #stage-open { display: none !important; }
   .win-body.game-page > #stage-game { display: block; animation: rise .6s cubic-bezier(.2,.9,.3,1); }
   .win-body.game-page .game { margin-top: 0; padding-top: 6px; border-top: none; }
 
-  /* ---------- game + gift + code ---------- */
+  /* ---------- scratch page: its own page, reached by winning ---------- */
+  #stage-scratch { display: none; width: 100%; }
+  .win-body.scratch-page > .chip, .win-body.scratch-page > h1,
+  .win-body.scratch-page > #stage-open,
+  .win-body.scratch-page > #stage-game { display: none !important; }
+  .win-body.scratch-page > #stage-scratch { display: block; animation: rise .6s cubic-bezier(.2,.9,.3,1); }
+  .scratch { display: flex; flex-direction: column; align-items: center; padding-top: 6px; }
+  .scratch h2 {
+    font-family: "Marhey", "Gaegu", cursive; font-size: 34px; font-weight: 700; line-height: 1.45;
+    margin: 0; color: #43302e; text-shadow: 3px 3px 0 #f0c9a8; text-align: center;
+  }
+  .scratch .how {
+    font-family: "Marhey", "Gaegu", cursive; font-size: 26px; line-height: 1.55; font-weight: 500;
+    color: #8a5a44; text-align: center; margin: 10px 0 0;
+  }
+  /* the picture waits under a pink cover; her finger wipes it away */
+  .scratch-card {
+    position: relative; width: min(320px, 82vw); aspect-ratio: 704 / 856;
+    margin-top: 18px; overflow: hidden;
+    border: 3.5px solid #43302e; border-radius: 14px;
+    background:
+      radial-gradient(75% 45% at 50% 30%, rgba(255,205,182,.85) 0%, rgba(255,205,182,0) 70%),
+      linear-gradient(180deg, #fff8ec 0%, #ffeedd 100%);
+    box-shadow: 7px 8px 0 rgba(160,84,52,.28);
+    touch-action: none; user-select: none; -webkit-user-select: none;
+  }
+  .scratch-card img {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    object-fit: contain; pointer-events: none;
+  }
+  #scratch-canvas {
+    position: absolute; inset: 0; width: 100%; height: 100%; display: block;
+    touch-action: none; cursor: pointer;
+    transition: opacity .7s ease;
+  }
+  #scratch-canvas.revealed { opacity: 0; pointer-events: none; }
+  /* appears under the arena once she wins: onward to the picture */
+  .to-scratch-btn { margin-top: 24px; max-width: 100%; white-space: nowrap; }
+  .to-scratch-btn[hidden] { display: none !important; }
+  .to-scratch-btn.show { animation: rise .55s cubic-bezier(.2,1.4,.3,1); }
+
+  /* ---------- game ---------- */
   .game {
     width: 100%; margin-top: 32px; padding-top: 26px;
     border-top: 3.5px dashed #e8b7a0;
@@ -360,47 +389,6 @@
   }
   .game-btn:active { transform: translate(4px,4px); box-shadow: 2px 2px 0 rgba(67,48,46,.9); }
   .game-btn[hidden] { display: none; }
-
-  #gift-wrap { margin-top: 26px; display: flex; flex-direction: column; align-items: center; }
-  #gift-wrap[hidden], #code-card[hidden], #gone-msg[hidden] { display: none !important; }
-  #gift {
-    background: none; border: none; padding: 6px; margin-top: 8px;
-    animation: giftShake 1.1s ease-in-out infinite; transform-origin: 50% 90%;
-  }
-  @keyframes giftShake {
-    0%, 100% { transform: rotate(0deg); }
-    8% { transform: rotate(-4deg); } 16% { transform: rotate(4deg); }
-    24% { transform: rotate(-3deg); } 32% { transform: rotate(0deg); }
-  }
-  #gift .gift-lid-g { transform-box: fill-box; transform-origin: 15% 100%; transition: transform .7s cubic-bezier(.3,1.4,.4,1); }
-  #gift.opened { animation: none; }
-  #gift.opened .gift-lid-g { transform: translate(-38px, -64px) rotate(-42deg); }
-
-  #code-card {
-    margin-top: 26px; width: 100%; max-width: 440px; text-align: center;
-    background: #fffdf8; border: 3.5px dashed #e9b44c; border-radius: 12px;
-    box-shadow: 8px 10px 0 rgba(160,84,52,.3); padding: 24px 18px 20px;
-    animation: rise .6s cubic-bezier(.2,.9,.3,1);
-  }
-  .code-title { font-family: "Marhey", "Gaegu", cursive; font-size: 24px; font-weight: 700; line-height: 1.5; color: #c93a5e; letter-spacing: 0; }
-  #code-text {
-    font-family: "Press Start 2P", monospace; font-size: clamp(15px, 5vw, 21px);
-    color: #43302e; margin: 20px 0 6px; letter-spacing: 1px; word-break: break-all; line-height: 1.7;
-  }
-  #code-text span { display: inline-block; transition: opacity .5s ease, transform .5s ease, filter .5s ease; }
-  #code-text span.dissolved { opacity: 0; transform: translateY(-18px) rotate(14deg) scale(1.5); filter: blur(3px); }
-  .code-note { font-family: "Marhey", "Gaegu", cursive; font-size: 21px; font-weight: 500; line-height: 1.55; color: #a97c63; margin: 4px 0 0; }
-  .erase-bar {
-    height: 14px; margin: 18px auto 0; max-width: 340px;
-    background: #ffeedd; border: 3px solid #43302e; border-radius: 6px; overflow: hidden;
-  }
-  #erase-fill { height: 100%; width: 100%; background: #e9b44c; }
-  .code-warn { font-family: "Marhey", "Gaegu", cursive; font-size: 24px; font-weight: 600; line-height: 1.55; color: #8a5a44; margin: 12px 0 0; }
-  .code-warn b { color: #d94f70; font-weight: 700; }
-  #gone-msg {
-    margin-top: 26px; font-family: "Marhey", "Gaegu", cursive; font-size: 28px; font-weight: 600; line-height: 1.55; color: #8a5a44; text-align: center;
-    animation: rise .6s cubic-bezier(.2,.9,.3,1);
-  }
 
   /* ---------- intro: the first page she sees ---------- */
   #intro {
@@ -618,8 +606,6 @@
   }
   .chip { max-width: 100%; }
   .intro-lines { width: 100%; max-width: 680px; }
-  #cat-big { width: min(288px, 72vw); }
-  .ground { width: min(280px, 70vw); }
   #cat-small { width: min(248px, 64vw); }
   #intro {
     justify-content: flex-start; overflow-y: auto;
@@ -646,8 +632,6 @@
     .chip { font-size: 8.5px; letter-spacing: .5px; padding: 9px 13px; line-height: 1.9; }
     h1 { font-size: clamp(24px, 7.4vw, 34px); margin-top: 20px; text-shadow: 2px 2px 0 #f0c9a8; }
     .subtitle { font-size: 10px; letter-spacing: 2px; margin-top: 16px; padding: 0 4px; }
-    #cat-big { width: min(252px, 66vw); }
-    .ground { width: min(270px, 70vw); }
     .game-btn { font-size: 20px; padding: 9px 20px 11px; max-width: 100%; box-shadow: 5px 5px 0 rgba(67,48,46,.9); }
     .open-btn { padding: 9px 22px 11px; max-width: 100%; box-shadow: 5px 5px 0 rgba(67,48,46,.9); }
     .party-row { margin-top: 16px; }
@@ -660,11 +644,6 @@
     #arena-msg { font-size: 26px; padding: 0 14px; }
     .controls { gap: 10px; margin-top: 18px; width: 100%; }
     .ctl-btn { font-size: 17px; padding: 8px 14px 10px; flex: 1 1 auto; }
-    #code-card { padding: 22px 14px 18px; box-shadow: 6px 7px 0 rgba(160,84,52,.3); }
-    #code-text { font-size: clamp(13px, 4.4vw, 18px); }
-    .code-note { font-size: 19px; }
-    .code-warn { font-size: 22px; }
-    #gift svg { width: 132px; height: auto; }
     /* intro on phones */
     .intro-eyebrow { font-size: 8.5px; letter-spacing: 1px; padding: 9px 13px; margin-bottom: 24px; }
     .intro-big { font-size: clamp(34px, 11.5vw, 54px); margin-top: 20px; text-shadow: 3px 3px 0 #ffffff, 6px 6px 0 rgba(160,84,52,.28); }
@@ -1022,12 +1001,12 @@
     .ih-ring, .ih-mini, .flame-glow, .cake-next.shown, .ember, .cake-spark, .cake-wrap::before, #wind-btn.blowing svg, .cake-stage.wishing .wish-w, .cake-stage.wishing .cake-wrap, .cake-stage.wishing .cake-shadow, .cake-stage.wishing .cake-how, .cake-stage.wishing #wind-btn, .cake-stage.wishing .blow-dots { animation: none; }
     .cake-wrap, .cake-how, #wind-btn { transition: none; }
     #music-btn.playing .music-note, .intro-heart::before, .ih-spark { animation: none; }
-    .cat-wrap, .sparkle, .float-heart, .bg-cloud, .bg-heart-outline, .bg-sun::before, .intro-lines, .cat-hearts.show span { animation: none; }
+    .sparkle, .float-heart, .bg-cloud, .bg-heart-outline, .bg-sun::before, .intro-lines, .cat-hearts.show span { animation: none; }
     .cat-hearts.show span { opacity: 1; transform: none; }
     .intro-heart, .intro-big, .intro-hint, .intro-next.shown { animation: none; }
     .intro-line, #intro, .miss-main { transition: none; }
     .float-heart { opacity: .7; }
-    #stage-open.show, .win-body.game-page > #stage-game { animation: none; }
+    .win-body.game-page > #stage-game, .win-body.scratch-page > #stage-scratch { animation: none; }
   }
 </style>
 </head>
@@ -1167,20 +1146,8 @@
       <div class="chip">DECEMBER 23</div>
       <h1>HAPPY<br/>BIRTHDAY<br/><span class="name">GHALA</span></h1>
 
-      <!-- closed -->
-      <section id="stage-closed" aria-label="Your birthday surprise">
-        <div class="cat-wrap">
-          <img draggable="false" id="cat-big" class="pixel" src="assets/hugging-cats.png" width="704" height="856" role="button" tabindex="0"
-            aria-label="Pet the kittens"
-            alt="Two pixel kittens hugging each other cheek to cheek — a grey tabby and an orange tabby with their eyes closed" />
-        </div>
-        <div class="ground" aria-hidden="true"></div>
-
-
-        <button class="open-btn" id="open-btn" type="button" lang="ar" dir="rtl">اضغطي عشان المفاجأة <img draggable="false" class="btn-cats pixel" src="assets/hugging-cats.png" width="704" height="856" alt="" aria-hidden="true" /></button>
-      </section>
-
-      <!-- open -->
+      <!-- one page: the title above, the kittens here, the hearts
+           under them — she presses gently, then strokes them -->
       <section id="stage-open" aria-label="Your birthday surprise">
         <div class="party-row">
           <div class="cat-stage">
@@ -1199,12 +1166,12 @@
         <button class="open-btn to-game-btn" id="to-game-btn" type="button" lang="ar" dir="rtl" hidden>اضغطي عشان تروحين اللعبة <img draggable="false" class="btn-cats pixel" src="assets/hugging-cats.png" width="704" height="856" alt="" aria-hidden="true" /></button>
       </section>
 
-      <!-- game page: its own page — catch the kittens, win it, open
-           the gift, save the code before it disappears -->
+      <!-- game page: its own page — catch the kittens, win it, and
+           a button takes her on to the picture she wipes clean -->
       <section id="stage-game" aria-label="صفحة اللعبة">
         <section class="game" id="game" aria-label="لعبة صيد البساس">
           <h2 lang="ar" dir="rtl">لعبة عشانك</h2>
-          <p class="how" lang="ar" dir="rtl">اصيدي <b>12 بسة</b> قبل ما يخلص الوقت.<br/>إذا فزتِ، هديتك تنتظرك…</p>
+          <p class="how" lang="ar" dir="rtl">صيدي <b>12 بسة</b> قبل ما يخلص الوقت.<br/>إذا فزتِ، هديتك بتجيك</p>
           <div class="hud" aria-hidden="true">
             <span id="score">0/12</span>
             <div class="timer"><div id="timer-bar"></div></div>
@@ -1213,41 +1180,27 @@
           <div id="arena" aria-label="البساس تنزل هنا، اضغطيها عشان تصيدينها">
             <div id="arena-msg" lang="ar" dir="rtl">جاهزة؟</div>
           </div>
-          <button class="game-btn" id="game-btn" type="button" lang="ar" dir="rtl">ابدئي ▶</button>
+          <button class="game-btn" id="game-btn" type="button" lang="ar" dir="rtl">ابدئي</button>
 
-          <div id="gift-wrap" hidden>
-            <p class="how" lang="ar" dir="rtl">فزتِ! اضغطي هديتك يا غلا</p>
-            <button id="gift" type="button" aria-label="افتحي هديتك">
-              <svg width="150" height="140" viewBox="0 0 150 140" role="presentation">
-                <rect x="22" y="62" width="106" height="70" rx="6" fill="#e56b8c" stroke="#43302e" stroke-width="4"/>
-                <rect x="65" y="62" width="20" height="70" fill="#e9b44c"/>
-                <rect x="22" y="62" width="106" height="70" rx="6" fill="none" stroke="#43302e" stroke-width="4"/>
-                <g class="gift-lid-g">
-                  <ellipse cx="52" cy="26" rx="20" ry="12" fill="#e9b44c" stroke="#43302e" stroke-width="4" transform="rotate(-24 52 26)"/>
-                  <ellipse cx="98" cy="26" rx="20" ry="12" fill="#e9b44c" stroke="#43302e" stroke-width="4" transform="rotate(24 98 26)"/>
-                  <rect x="14" y="38" width="122" height="26" rx="6" fill="#d94f70" stroke="#43302e" stroke-width="4"/>
-                  <rect x="65" y="38" width="20" height="26" fill="#e9b44c"/>
-                  <rect x="14" y="38" width="122" height="26" rx="6" fill="none" stroke="#43302e" stroke-width="4"/>
-                  <circle cx="75" cy="32" r="9" fill="#c93a5e" stroke="#43302e" stroke-width="4"/>
-                </g>
-              </svg>
-            </button>
-          </div>
-
-          <div id="code-card" hidden>
-            <div class="code-title" lang="ar" dir="rtl">كود ستور بـ<span dir="ltr">$10</span></div>
-            <div id="code-text" aria-label="Your store code"></div>
-            <p class="code-note" lang="ar" dir="rtl">مكان الكود — أيمن بيحط الكود الحقيقي هنا</p>
-            <div class="erase-bar" aria-hidden="true"><div id="erase-fill"></div></div>
-            <p class="code-warn" lang="ar" dir="rtl">احفظيه بسرعة، بيختفي بعد <b id="erase-count">15</b> ثانية</p>
-            <div class="controls">
-              <button class="ctl-btn" id="copy-btn" type="button" lang="ar" dir="rtl">انسخي الكود</button>
-              <button class="ctl-btn" id="saved-btn" type="button" lang="ar" dir="rtl">حفظته <img draggable="false" class="btn-cats pixel" src="assets/hugging-cats.png" width="704" height="856" alt="" aria-hidden="true" /></button>
-            </div>
-          </div>
-          <p id="gone-msg" hidden lang="ar" dir="rtl">اختفى… إن شاء الله حفظتيه يا غلا <svg class="h-ico pink" aria-hidden="true"><use href="#heart-ico"/></svg></p>
+          <button class="open-btn to-scratch-btn" id="to-scratch-btn" type="button" lang="ar" dir="rtl" hidden>اضغطي عشان هديتك <img draggable="false" class="btn-cats pixel" src="assets/hugging-cats.png" width="704" height="856" alt="" aria-hidden="true" /></button>
         </section>
 
+      </section>
+
+      <!-- scratch page: a pink cover over the picture — she wipes it
+           away with her finger and the picture appears -->
+      <section id="stage-scratch" aria-label="صفحة الهدية">
+        <div class="scratch">
+          <h2 lang="ar" dir="rtl">هدية بسيطة مني</h2>
+          <p class="how" lang="ar" dir="rtl">امسحي عشان تشوفين الصورة</p>
+          <div class="scratch-card" id="scratch-card">
+            <!-- الصورة مؤقتة لين تكتمل الصفحة: استبدلها بصورة الهدية -->
+            <img draggable="false" class="pixel" src="assets/hugging-cats.png" width="704" height="856"
+              alt="البستان المحتضنتان، رمادية وبرتقالية، مغمضتان" />
+            <canvas id="scratch-canvas" tabindex="0" role="img"
+              aria-label="امسحي بإصبعك عشان تنكشف الصورة"></canvas>
+          </div>
+        </div>
       </section>
     </div>
   </div>
@@ -1301,19 +1254,16 @@
   })();
 
   /* ---------------- the hugging kittens ---------------- */
-  var catBig = document.getElementById("cat-big");
   var catSmall = document.getElementById("cat-small");
   var preCake = new Image(); preCake.src = "assets/cake-out.png";
   function catHappy(ms) {
     if (reduced) return;
-    [catBig, catSmall].forEach(function (cat) {
-      cat.animate([
-        { transform: "scale(1)" },
-        { transform: "scale(1.05) rotate(-1.5deg)", offset: .35 },
-        { transform: "scale(1.02) rotate(1.5deg)", offset: .7 },
-        { transform: "scale(1)" }
-      ], { duration: Math.min(ms, 900), easing: "ease-in-out" });
-    });
+    catSmall.animate([
+      { transform: "scale(1)" },
+      { transform: "scale(1.05) rotate(-1.5deg)", offset: .35 },
+      { transform: "scale(1.02) rotate(1.5deg)", offset: .7 },
+      { transform: "scale(1)" }
+    ], { duration: Math.min(ms, 900), easing: "ease-in-out" });
   }
 
   /* ---------------- the song ----------------
@@ -1686,21 +1636,6 @@
   }
 
   /* ---------------- interactions ---------------- */
-  var opened = false;
-  document.getElementById("open-btn").addEventListener("click", function () {
-    if (opened) return;
-    opened = true;
-    startSong();
-    pop();
-    var c = centerOf(catBig); burst(c.x, c.y, 22); catHappy(1200);
-    setTimeout(function () {
-      document.getElementById("stage-closed").style.display = "none";
-      document.getElementById("stage-open").classList.add("show");
-      confetti();
-      window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
-    }, reduced ? 60 : 750);
-  });
-
   /* love meter, in order: first four gentle taps fill four hearts,
      then stroking her (dragging a finger over her, real purring)
      fills the last three — seven in all, then hearts appear around
@@ -1840,12 +1775,6 @@
   }
   function isAngry() { return Date.now() < angryUntil; }
 
-  catBig.addEventListener("click", function () {
-    meow();
-    var c = centerOf(catBig); burst(c.x, c.y - 40, 10);
-    catHappy(650);
-  });
-
   var suppressClickUntil = 0;
   function handleTap() {
     if (isAngry()) { hissThrottled(); return; }
@@ -1916,7 +1845,7 @@
   }
   catSmall.addEventListener("pointerup", endStroke);
   catSmall.addEventListener("pointercancel", endStroke);
-  [catBig, catSmall].forEach(function (cat) {
+  [catSmall].forEach(function (cat) {
     cat.addEventListener("keydown", function (e) {
       if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cat.click(); }
     });
@@ -1933,9 +1862,9 @@
     if (e.target.closest("img")) e.preventDefault();
   });
   document.addEventListener("selectstart", function (e) {
-    if (!e.target.closest("#code-text")) e.preventDefault();
+    e.preventDefault();
   });
-  [catBig, catSmall].forEach(function (cat) {
+  [catSmall].forEach(function (cat) {
     cat.addEventListener("pointerup", function () { cat.blur(); });
     cat.addEventListener("click", function () { cat.blur(); });
   });
@@ -2184,11 +2113,10 @@
   });
 
   /* ============================================================
-     THE GAME + GIFT + DISAPPEARING CODE
-     (Ayman: replace the placeholder below with the real $10 code)
+     THE GAME — catch twelve kittens; winning opens the way to
+     the scratch page, where she wipes the cover off the picture
      ============================================================ */
-  var STORE_CODE = "XXXX-XXXX-XXXX";
-  var GOAL = 12, GAME_SECONDS = 25, ERASE_SECONDS = 15;
+  var GOAL = 12, GAME_SECONDS = 25;
 
   var arena = document.getElementById("arena");
   var arenaMsg = document.getElementById("arena-msg");
@@ -2196,17 +2124,10 @@
   var timeEl = document.getElementById("time-left");
   var timerBar = document.getElementById("timer-bar");
   var gameBtn = document.getElementById("game-btn");
-  var giftWrap = document.getElementById("gift-wrap");
-  var gift = document.getElementById("gift");
-  var codeCard = document.getElementById("code-card");
-  var codeText = document.getElementById("code-text");
-  var eraseFill = document.getElementById("erase-fill");
-  var eraseCount = document.getElementById("erase-count");
-  var goneMsg = document.getElementById("gone-msg");
+  var toScratchBtn = document.getElementById("to-scratch-btn");
 
   var playing = false, score = 0, timeLeft = GAME_SECONDS;
-  var spawnTimer = null, tickTimer = null, eraseTimer = null;
-  var giftOpened = false, codeErased = false;
+  var spawnTimer = null, tickTimer = null;
 
   function updateHud() {
     scoreEl.innerHTML = '<img draggable="false" class="pixel score-cat" src="assets/hugging-cats.png" alt="" aria-hidden="true" />' +
@@ -2246,9 +2167,12 @@
       e.preventDefault();
       if (!playing || el.dataset.caught) return;
       el.dataset.caught = "1";
-      score++; updateHud(); pop();
+      score++; updateHud();
+      /* every caught kitten meows — a real cat, with the song
+         ducked right down under it; the meow before it stops so
+         each catch is heard clean, never stacked or swallowed */
+      stopMeows(); meow();
       var c = centerOf(el); burst(c.x, c.y, 7);
-      tone(700 + score * 45, .18, "square", .03, 0, 1050 + score * 45);
       anim.cancel(); el.remove();
       if (score >= GOAL) winGame();
     });
@@ -2271,95 +2195,196 @@
     arenaMsg.innerHTML = "قريبة!<br/>" +
       '<img draggable="false" class="pixel msg-cat" src="assets/hugging-cats.png" alt="" aria-hidden="true" /> ' +
       score + "/" + GOAL;
-    gameBtn.textContent = "حاولي مرة ثانية ↺";
+    gameBtn.textContent = "حاولي مرة ثانية";
     gameBtn.hidden = false;
     tone(392, .5, "triangle", .06, 0, 330);
   }
   function winGame() {
     stopGame();
     arenaMsg.innerHTML = "فزتِ! " + heartSVG(22, "#d94f70");
-    gameBtn.textContent = "العبِي مرة ثانية ↺";
-    gameBtn.hidden = false;
+    gameBtn.hidden = true;   /* no playing again — onward instead */
     confetti(); catHappy(2200); meow();
     tone(1046.5, .7, "triangle", .07, .05);
     tone(1318.5, .8, "triangle", .07, .25);
     tone(1568, 1.1, "triangle", .07, .45);
-    if (!giftOpened && !codeErased) {
-      giftWrap.hidden = false;
-      setTimeout(function () {
-        giftWrap.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
-      }, 650);
-    }
+    toScratchBtn.hidden = false;
+    toScratchBtn.classList.add("show");
+    setTimeout(function () {
+      toScratchBtn.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
+    }, 650);
   }
   gameBtn.addEventListener("click", startGame);
   updateHud();
 
-  /* gift -> code -> it disappears */
-  gift.addEventListener("click", function () {
-    if (giftOpened) return;
-    giftOpened = true;
-    gift.classList.add("opened");
-    pop(); confetti();
-    var c = centerOf(gift); burst(c.x, c.y - 30, 20);
-    setTimeout(function () {
-      giftWrap.hidden = true;
-      showCode();
-    }, reduced ? 80 : 850);
+  /* ---------------- the scratch page ----------------
+     Winning swaps the game page for this one: a pink cover over
+     the picture, and her finger wipes it away until the picture
+     shows through. Past half wiped, the rest of the cover fades
+     off on its own with confetti and a meow. */
+  var scratchCard = document.getElementById("scratch-card");
+  var scratchCanvas = document.getElementById("scratch-canvas");
+  var scratchCtx = scratchCanvas.getContext ? scratchCanvas.getContext("2d") : null;
+  var scratching = false, scratchDone = false, scratchTouched = false;
+  var lastScratchPoint = null, lastScratchCheck = 0;
+
+  function drawScratchCover() {
+    if (!scratchCtx) return;
+    var w = scratchCanvas.width, h = scratchCanvas.height;
+    var g = scratchCtx.createLinearGradient(0, 0, w, h);
+    g.addColorStop(0, "#f6c3d2");
+    g.addColorStop(.55, "#ef8fab");
+    g.addColorStop(1, "#e56b8c");
+    scratchCtx.globalCompositeOperation = "source-over";
+    scratchCtx.fillStyle = g;
+    scratchCtx.fillRect(0, 0, w, h);
+    /* dotted paper over the pink, like the rest of the card */
+    scratchCtx.fillStyle = "rgba(255,248,236,.5)";
+    var step = Math.max(26, w / 11), r = Math.max(2.4, w / 150);
+    for (var y = step / 2; y < h; y += step) {
+      for (var x = step / 2; x < w; x += step) {
+        scratchCtx.beginPath();
+        scratchCtx.arc(x, y, r, 0, Math.PI * 2);
+        scratchCtx.fill();
+      }
+    }
+    /* plump hearts scattered on the cover, one big in the middle */
+    try {
+      var heart = new Path2D(HEART_PATH);
+      [[.5, .42, .34, "rgba(255,253,248,.85)"],
+       [.16, .14, .13, "rgba(255,253,248,.55)"],
+       [.84, .18, .11, "rgba(233,180,76,.75)"],
+       [.14, .82, .11, "rgba(233,180,76,.7)"],
+       [.86, .8, .14, "rgba(255,253,248,.55)"],
+       [.5, .9, .1, "rgba(255,253,248,.45)"]].forEach(function (hh) {
+        var size = w * hh[2];
+        scratchCtx.save();
+        scratchCtx.translate(w * hh[0] - size / 2, h * hh[1] - size * .47);
+        scratchCtx.scale(size / 100, size / 100);
+        scratchCtx.fillStyle = hh[3];
+        scratchCtx.fill(heart);
+        scratchCtx.restore();
+      });
+    } catch (e) { /* the pink cover alone still wipes clean */ }
+  }
+  /* the canvas matches the card on screen, sharpened for the
+     display; a resize mid-wipe keeps what she already cleared */
+  function sizeScratchCanvas() {
+    if (!scratchCtx || scratchDone) return;
+    var rect = scratchCard.getBoundingClientRect();
+    if (rect.width < 10) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var w = Math.round(rect.width * dpr), h = Math.round(rect.height * dpr);
+    if (scratchCanvas.width === w && scratchCanvas.height === h) return;
+    var keep = null;
+    if (scratchTouched && scratchCanvas.width > 0) {
+      keep = document.createElement("canvas");
+      keep.width = scratchCanvas.width; keep.height = scratchCanvas.height;
+      keep.getContext("2d").drawImage(scratchCanvas, 0, 0);
+    }
+    scratchCanvas.width = w; scratchCanvas.height = h;
+    if (keep) {
+      scratchCtx.globalCompositeOperation = "source-over";
+      scratchCtx.drawImage(keep, 0, 0, w, h);
+    } else {
+      drawScratchCover();
+    }
+  }
+  function revealScratch() {
+    if (scratchDone) return;
+    scratchDone = true;
+    scratching = false;
+    scratchCanvas.classList.add("revealed");
+    confetti(); catHappy(2000); meow();
+    var c = centerOf(scratchCard); burst(c.x, c.y - 40, 24);
+    tone(1046.5, .7, "triangle", .07, .05);
+    tone(1318.5, .8, "triangle", .07, .25);
+    tone(1568, 1, "triangle", .07, .45);
+  }
+  /* how much of the cover is gone, sampled on a coarse grid */
+  function checkScratch(force) {
+    if (!scratchCtx || scratchDone) return;
+    var now = Date.now();
+    if (!force && now - lastScratchCheck < 300) return;
+    lastScratchCheck = now;
+    var w = scratchCanvas.width, h = scratchCanvas.height;
+    if (!w || !h) return;
+    var data;
+    try { data = scratchCtx.getImageData(0, 0, w, h).data; } catch (e) { return; }
+    var stepPx = 8, clear = 0, total = 0;
+    for (var y = 0; y < h; y += stepPx) {
+      for (var x = 0; x < w; x += stepPx) {
+        total++;
+        if (data[(y * w + x) * 4 + 3] < 128) clear++;
+      }
+    }
+    if (total && clear / total > .52) revealScratch();
+  }
+  function scratchAt(clientX, clientY) {
+    if (!scratchCtx || scratchDone) return;
+    var rect = scratchCanvas.getBoundingClientRect();
+    if (rect.width < 10) return;
+    var x = (clientX - rect.left) * scratchCanvas.width / rect.width;
+    var y = (clientY - rect.top) * scratchCanvas.height / rect.height;
+    var radius = Math.max(28, scratchCanvas.width * .11);
+    scratchCtx.globalCompositeOperation = "destination-out";
+    scratchCtx.lineCap = "round";
+    scratchCtx.lineJoin = "round";
+    scratchCtx.lineWidth = radius * 2;
+    scratchCtx.strokeStyle = "rgba(0,0,0,1)";
+    scratchCtx.fillStyle = "rgba(0,0,0,1)";
+    if (lastScratchPoint) {
+      scratchCtx.beginPath();
+      scratchCtx.moveTo(lastScratchPoint.x, lastScratchPoint.y);
+      scratchCtx.lineTo(x, y);
+      scratchCtx.stroke();
+    }
+    scratchCtx.beginPath();
+    scratchCtx.arc(x, y, radius, 0, Math.PI * 2);
+    scratchCtx.fill();
+    lastScratchPoint = { x: x, y: y };
+    scratchTouched = true;
+    checkScratch(false);
+  }
+  scratchCanvas.addEventListener("pointerdown", function (e) {
+    if (scratchDone) return;
+    e.preventDefault();
+    sizeScratchCanvas();
+    scratching = true;
+    lastScratchPoint = null;
+    try { scratchCanvas.setPointerCapture(e.pointerId); } catch (err) {}
+    scratchAt(e.clientX, e.clientY);
+  });
+  scratchCanvas.addEventListener("pointermove", function (e) {
+    if (!scratching) return;
+    e.preventDefault();
+    scratchAt(e.clientX, e.clientY);
+  });
+  function endScratch() {
+    if (!scratching) return;
+    scratching = false;
+    lastScratchPoint = null;
+    checkScratch(true);
+  }
+  scratchCanvas.addEventListener("pointerup", endScratch);
+  scratchCanvas.addEventListener("pointercancel", endScratch);
+  scratchCanvas.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") { e.preventDefault(); revealScratch(); }
+  });
+  window.addEventListener("resize", function () {
+    if (document.querySelector(".win-body.scratch-page")) sizeScratchCanvas();
   });
 
-  function showCode() {
-    codeText.innerHTML = "";
-    STORE_CODE.split("").forEach(function (ch) {
-      var s = document.createElement("span");
-      s.textContent = ch === " " ? "\u00A0" : ch;
-      codeText.appendChild(s);
-    });
-    codeCard.hidden = false;
-    codeCard.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "center" });
-    var left = ERASE_SECONDS;
-    eraseCount.textContent = left;
-    eraseFill.style.width = "100%";
-    clearInterval(eraseTimer);
-    eraseTimer = setInterval(function () {
-      left -= .1;
-      eraseCount.textContent = Math.max(0, Math.ceil(left));
-      eraseFill.style.width = Math.max(0, left / ERASE_SECONDS * 100) + "%";
-      if (left <= 0) eraseCode();
-    }, 100);
-  }
-  function eraseCode() {
-    if (codeErased) return;
-    codeErased = true;
-    clearInterval(eraseTimer);
-    var spans = Array.prototype.slice.call(codeText.children);
-    spans.forEach(function (s, i) {
-      setTimeout(function () { s.classList.add("dissolved"); }, reduced ? 0 : i * 70);
-    });
-    var c = centerOf(codeText); burst(c.x, c.y, 16);
-    tone(880, .8, "triangle", .05, 0, 440);
-    setTimeout(function () {
-      codeCard.hidden = true;
-      codeText.innerHTML = "";
-      goneMsg.hidden = false;
-      catHappy(1500);
-    }, reduced ? 150 : spans.length * 70 + 650);
-  }
-  document.getElementById("saved-btn").addEventListener("click", eraseCode);
-  var copyBtn = document.getElementById("copy-btn");
-  copyBtn.addEventListener("click", function () {
-    function done() {
-      copyBtn.textContent = "تم النسخ ✓";
-      setTimeout(function () { copyBtn.textContent = "انسخي الكود"; }, 1800);
-    }
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(STORE_CODE).then(done, done);
-    } else {
-      var ta = document.createElement("textarea");
-      ta.value = STORE_CODE; document.body.appendChild(ta);
-      ta.select();
-      try { document.execCommand("copy"); } catch (e) {}
-      ta.remove(); done();
-    }
+  /* the button she wins: the game page gives way to the picture */
+  toScratchBtn.addEventListener("click", function () {
+    pop();
+    var c = centerOf(toScratchBtn); burst(c.x, c.y - 20, 14);
+    var body = document.querySelector(".win-body");
+    body.classList.remove("game-page");
+    body.classList.add("scratch-page");
+    window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+    /* size the cover once the page is actually on screen */
+    requestAnimationFrame(function () { sizeScratchCanvas(); });
+    setTimeout(sizeScratchCanvas, 350);
   });
 })();
 </script>
