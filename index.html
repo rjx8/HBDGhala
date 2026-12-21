@@ -1487,6 +1487,14 @@
     } catch (e) {}
   }
   function meow() { duckSong(1100); playCat("meow", meowSound, true); }  /* a real cat, every gentle tap */
+  /* silence any meow still sounding, so the next one — a caught
+     kitten in the game — starts clean instead of stacking on it */
+  function stopMeows() {
+    while (activeMeows.length) {
+      var src = activeMeows.pop();
+      try { src.stop(); } catch (e) {}
+    }
+  }
   /* stroking makes no meow at all — only the purr runs under her
      hand, fading in and out with it; meows are for gentle taps */
   var purrFade = null;
@@ -2099,12 +2107,14 @@
       if (!playing || el.dataset.caught) return;
       el.dataset.caught = "1";
       score++; updateHud();
-      /* every caught kitten meows — a real cat, with the song
-         ducked right down under it; the meow before it stops so
-         each catch is heard clean, never stacked or swallowed */
-      stopMeows(); meow();
       var c = centerOf(el); burst(c.x, c.y, 7);
       anim.cancel(); el.remove();
+      /* every caught kitten meows — a real cat, with the song
+         ducked right down under it; the meow before it stops so
+         each catch is heard clean, never stacked or swallowed.
+         Sound last, so nothing audio-side can ever eat the catch
+         or the win that follows it. */
+      stopMeows(); meow();
       if (score >= GOAL) winGame();
     });
   }
